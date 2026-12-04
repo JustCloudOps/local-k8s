@@ -1,0 +1,12 @@
+replicaCount: 2
+
+image:
+  repository: nginx
+  tag: "1.27"
+
+service:
+  port: 80
+
+ingress:
+  enabled: true
+  host: nginx-test.localhost

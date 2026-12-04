@@ -1,0 +1,22 @@
+app:
+  replicaCount: 2
+  image:
+    # Built locally with `docker build`; Rancher Desktop's moby runtime makes
+    # local images visible to k3s, so no registry is needed.
+    repository: contacts-app
+    tag: "0.1.1"
+    pullPolicy: IfNotPresent
+  port: 8000
+
+ingress:
+  enabled: true
+  host: contacts.localhost
+
+postgres:
+  image: postgres:17
+  database: contacts
+  user: contacts
+  # Fine for a local cluster. In a real environment, don't keep secrets in
+  # values.yaml (see README for options).
+  password: local-dev-only
+  storage: 1Gi

@@ -1,0 +1,12 @@
+# Exact pins so every image build installs the same versions.
+# Upgrade deliberately: bump a version, rebuild with a new tag, test.
+fastapi==0.165.1
+uvicorn[standard]==0.55.0
+sqlalchemy==2.1.9
+psycopg[binary]==3.3.9
+alembic==1.20.1
+jinja2==3.1.6
+python-multipart==0.0.34
+# opentelemetry-api 1.46 made get_logger() keyword-only; fastapi 0.165.1 still
+# calls it positionally, which 500s every request. Remove once fastapi is fixed.
+opentelemetry-api==1.45.3

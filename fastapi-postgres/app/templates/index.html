@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contacts</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+    form { display: grid; gap: .75rem; margin-bottom: 2rem; }
+    label { display: grid; gap: .25rem; font-weight: 600; }
+    input { padding: .5rem; font: inherit; }
+    button { padding: .6rem; font: inherit; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: .4rem; border-bottom: 1px solid #ddd; }
+    .pod { color: #888; font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <h1>Contacts</h1>
+  <form method="post" action="/">
+    <label>Name <input name="name" required maxlength="200"></label>
+    <label>Email <input name="email" type="email" required maxlength="320"></label>
+    <label>Phone <input name="phone" type="tel" required maxlength="50"></label>
+    <button type="submit">Save</button>
+  </form>
+
+  <table>
+    <thead><tr><th>Name</th><th>Email</th><th>Phone</th></tr></thead>
+    <tbody>
+      {% for c in contacts %}
+      <tr><td>{{ c.name }}</td><td>{{ c.email }}</td><td>{{ c.phone }}</td></tr>
+      {% else %}
+      <tr><td colspan="3">No contacts yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <p class="pod">Served by pod: {{ pod }}</p>
+</body>
+</html>

@@ -1,0 +1,41 @@
+# Runs `alembic upgrade head` as a Helm hook:
+#   post-install: after the first install has created Postgres + the Secret
+#   pre-upgrade:  before new app pods roll out, so the schema is ready for them
+# before-hook-creation deletes the previous Job first (Jobs are immutable).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-migrate
+  annotations:
+    helm.sh/hook: post-install,pre-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: Never
+      initContainers:
+        # On first install Postgres is still starting; wait for it.
+        - name: wait-for-postgres
+          image: {{ .Values.postgres.image }}
+          envFrom:
+            - secretRef:
+                name: {{ .Release.Name }}-postgres
+          command:
+            - sh
+            - -c
+            - |
+              until pg_isready -h {{ .Release.Name }}-postgres -U "$POSTGRES_USER" -d "$POSTGRES_DB"; do
+                echo "waiting for postgres..."; sleep 2
+              done
+      containers:
+        - name: migrate
+          image: "{{ .Values.app.image.repository }}:{{ .Values.app.image.tag }}"
+          imagePullPolicy: {{ .Values.app.image.pullPolicy }}
+          command: ["alembic", "upgrade", "head"]
+          envFrom:
+            - secretRef:
+                name: {{ .Release.Name }}-postgres
+          env:
+            - name: POSTGRES_HOST
+              value: {{ .Release.Name }}-postgres
